@@ -584,6 +584,11 @@ function viewOnMap(id) {
 function requestPickup(id) {
   const d = State.donations.find(d => d.id === id);
   if (!d) return;
+  const expiresAt = new Date(d.availableUntil).getTime();
+  if (d.status !== 'available' || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+    toast('Donation Unavailable', 'This donation has expired or is no longer available.', 'warning');
+    return;
+  }
   const pickup = {
     id: uid(),
     donationId: id,
